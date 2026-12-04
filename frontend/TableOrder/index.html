@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>테이블 오더</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/table-select.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/cart.css">
+  <link rel="stylesheet" href="css/modal.css">
+  <link rel="stylesheet" href="css/mood.css">
+</head>
+<body>
+
+  <!-- 1. 테이블 선택 화면 -->
+  <section id="screen-table" class="screen is-active">
+    <header class="ts-head">
+      <div>
+        <p class="ts-store" id="ts-store-name">매장</p>
+        <h1 class="ts-title">앉으실 테이블을 선택해 주세요</h1>
+      </div>
+      <button class="ts-setting" id="btn-setting" type="button" aria-label="설정">설정</button>
+    </header>
+    <div class="ts-grid" id="table-grid"></div>
+    <footer class="ts-foot">
+      <span class="ts-legend"><i class="dot dot-free"></i>빈 테이블</span>
+      <span class="ts-legend"><i class="dot dot-used"></i>이용 중</span>
+      <span class="ts-sync" id="ts-sync"></span>
+    </footer>
+  </section>
+
+  <!-- 2. 주문 화면 -->
+  <section id="screen-order" class="screen">
+    <aside class="side">
+      <button class="side-table" id="btn-change-table" type="button">
+        <span class="side-table-no" id="side-table-no">-</span>
+        <span class="side-table-sub">테이블 변경</span>
+      </button>
+
+      <nav class="side-cats" id="category-list"></nav>
+
+      <div class="side-actions">
+        <button class="side-btn side-btn-mood" id="btn-mood" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          분위기
+        </button>
+        <button class="side-btn" id="btn-staff" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          직원호출
+        </button>
+        <button class="side-btn" id="btn-history" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+          주문내역
+          <span class="side-badge" id="history-badge" hidden>0</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="menu">
+      <header class="menu-head">
+        <h2 id="menu-title">국물</h2>
+        <span class="menu-count" id="menu-count"></span>
+      </header>
+      <div class="menu-grid" id="menu-grid"></div>
+    </main>
+
+    <aside class="cart">
+      <header class="cart-head">
+        <h3>장바구니</h3>
+        <button class="cart-clear" id="btn-cart-clear" type="button">전체삭제</button>
+      </header>
+      <ul class="cart-list" id="cart-list"></ul>
+      <p class="cart-empty" id="cart-empty">메뉴를 눌러 담아 주세요</p>
+      <footer class="cart-foot">
+        <div class="cart-total">
+          <span>총 주문금액</span>
+          <strong id="cart-total">0원</strong>
+        </div>
+        <button class="btn-order" id="btn-order" type="button" disabled>주문하기</button>
+      </footer>
+    </aside>
+  </section>
+
+  <!-- 모달 공통 틀: 내용은 각 모듈이 채움 -->
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <header class="modal-head">
+        <h3 id="modal-title"></h3>
+        <button class="modal-close" id="modal-close" type="button" aria-label="닫기">닫기</button>
+      </header>
+      <div class="modal-body" id="modal-body"></div>
+      <footer class="modal-foot" id="modal-foot"></footer>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/menu-data.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/order-store.js"></script>
+  <script src="js/seat.js"></script>
+  <script src="js/table-select.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/order-history.js"></script>
+  <script src="js/staff-call.js"></script>
+  <script src="js/mood.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

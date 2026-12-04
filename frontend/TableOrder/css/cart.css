@@ -1,0 +1,89 @@
+/* 오른쪽 장바구니 */
+.cart {
+  width: 300px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+
+.cart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 26px 20px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.cart-head h3 { font-size: 19px; font-weight: 700; }
+.cart-clear { font-size: 14px; color: var(--sub); padding: 4px 6px; }
+
+.cart-list { flex: 1; overflow-y: auto; padding: 4px 20px; }
+.cart-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.cart-item {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cart-item:last-child { border-bottom: 0; }
+.cart-item-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.cart-item-remove { color: var(--muted); font-size: 13px; padding: 2px 4px; }
+.cart-item-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+.cart-item-price { font-weight: 700; }
+
+.qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.qty button {
+  width: 34px;
+  height: 32px;
+  font-size: 18px;
+  color: var(--sub);
+}
+.qty button:active { background: var(--bg); }
+.qty span { min-width: 30px; text-align: center; font-weight: 600; }
+
+.cart-foot { padding: 16px 20px 20px; border-top: 1px solid var(--line); }
+.cart-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 14px;
+  font-size: 15px;
+  color: var(--sub);
+}
+.cart-total strong { font-size: 24px; color: var(--text); }
+
+.btn-order {
+  width: 100%;
+  height: 60px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 700;
+}
+.btn-order:active { background: var(--accent-dark); }
+.btn-order:disabled { background: #d9dce1; color: #fff; }

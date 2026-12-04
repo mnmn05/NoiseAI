@@ -1,0 +1,103 @@
+/* 주문 화면: 왼쪽 사이드바 + 메뉴 + 장바구니 3단 */
+#screen-order { flex-direction: row; }
+
+.side {
+  width: 188px;
+  flex-shrink: 0;
+  background: var(--side);
+  color: var(--side-text);
+  display: flex;
+  flex-direction: column;
+}
+
+.side-table {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 26px 22px 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: left;
+}
+.side-table-no { font-size: 26px; font-weight: 700; color: #fff; }
+.side-table-sub { font-size: 13px; color: #8a9099; margin-top: 4px; }
+.side-table:active { background: var(--side-hover); }
+
+.side-cats {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 0;
+}
+.side-cat {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 17px 22px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--side-text);
+  position: relative;
+}
+.side-cat:active { background: var(--side-hover); }
+.side-cat.is-active {
+  color: #fff;
+  font-weight: 700;
+  background: var(--side-hover);
+}
+.side-cat.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 4px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+}
+
+.side-actions {
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.side-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--side-hover);
+  color: #e8eaed;
+  font-size: 16px;
+  font-weight: 600;
+}
+.side-btn:active { background: #363c44; }
+.side-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.side-btn-mood { background: var(--accent); color: #fff; }
+.side-btn-mood:active { background: var(--accent-dark); }
+
+.side-badge {
+  margin-left: auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: #fff;
+  color: var(--side);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.side-badge[hidden] { display: none; }

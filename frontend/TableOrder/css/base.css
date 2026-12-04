@@ -1,0 +1,66 @@
+/* 공통 변수, 리셋 */
+:root {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --line: #e4e6ea;
+  --text: #1b1d21;
+  --sub: #6d727c;
+  --muted: #a3a8b1;
+
+  --side: #1f2328;
+  --side-hover: #2a2f35;
+  --side-text: #c9cdd3;
+
+  --accent: #f2541b;
+  --accent-dark: #d6460f;
+  --accent-soft: #fff1ea;
+  --ok: #1f9d55;
+  --warn: #d97706;
+  --danger: #d93025;
+
+  --radius: 14px;
+  --radius-sm: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  overflow: hidden;
+}
+
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:disabled { cursor: default; }
+ul { list-style: none; }
+
+.screen { display: none; height: 100vh; }
+.screen.is-active { display: flex; }
+
+/* 토스트 */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 40px;
+  transform: translate(-50%, 20px);
+  background: rgba(27, 29, 33, 0.92);
+  color: #fff;
+  padding: 14px 24px;
+  border-radius: 999px;
+  font-size: 15px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+  z-index: 100;
+  white-space: nowrap;
+}
+.toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+.toast.is-error { background: var(--danger); }
