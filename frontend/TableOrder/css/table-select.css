@@ -1,0 +1,68 @@
+/* 테이블 선택 화면 */
+#screen-table {
+  flex-direction: column;
+  padding: 48px 56px 32px;
+  background: var(--surface);
+}
+
+.ts-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 36px;
+}
+.ts-store { font-size: 16px; color: var(--sub); margin-bottom: 6px; }
+.ts-title { font-size: 30px; font-weight: 700; letter-spacing: -0.5px; }
+
+.ts-setting {
+  font-size: 14px;
+  color: var(--muted);
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+.ts-setting:active { background: var(--bg); }
+
+.ts-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-auto-rows: 120px;
+  align-content: start;
+  overflow-y: auto;
+  gap: 18px;
+}
+
+.ts-table {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px 22px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+  transition: border-color .15s, background .15s;
+}
+.ts-table:active { background: var(--bg); }
+.ts-table-no { font-size: 28px; font-weight: 700; }
+.ts-table-no small { font-size: 16px; font-weight: 600; margin-left: 2px; }
+.ts-table-state { font-size: 15px; color: var(--ok); font-weight: 600; }
+.ts-table-time { font-size: 13px; color: var(--sub); margin-top: 2px; }
+
+.ts-table.is-used { background: #f7f8f9; border-color: #d5d8dd; }
+.ts-table.is-used .ts-table-state { color: var(--accent); }
+
+.ts-foot {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  margin-top: 24px;
+  font-size: 14px;
+  color: var(--sub);
+}
+.ts-legend { display: inline-flex; align-items: center; gap: 8px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.dot-free { background: var(--ok); }
+.dot-used { background: var(--accent); }
+.ts-sync { margin-left: auto; color: var(--muted); }
