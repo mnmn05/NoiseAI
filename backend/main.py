@@ -92,6 +92,7 @@ if bgm_router is not None:
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 if FRONTEND_DIR.is_dir():
     app.mount("/app", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+    app.mount("/app", StaticFiles(directory="frontend", html=True), name="app")
 
 
 # ------------------------------------------------------------ API
