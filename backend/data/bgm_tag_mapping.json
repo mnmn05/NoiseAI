@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "note": "keywords 는 backend/prompt_engine.py 의 *_KEYWORDS 와 같은 어휘. 바꿀 때는 양쪽을 같이 바꿀 것 (tests/test_bgm.py 가 어긋남을 검사). 성별은 프롬프트에 쓰지 않음.",
+  "version": 2,
+  "note": "keywords 는 backend/prompt_engine.py 의 *_KEYWORDS 와 같은 어휘. 바꿀 때는 양쪽을 같이 바꿀 것 (tests/test_bgm.py 가 어긋남을 검사). 성별은 프롬프트에 쓰지 않음. strategies.noise_rules 는 prompt_engine.STRATEGY_RULES, guest_keywords 는 prompt_engine.GUEST_KEYWORDS 와 같아야 함.",
   "categories": {
     "cafe": {
       "label_ko": "카페",
@@ -93,5 +93,113 @@
         "warm"
       ]
     }
-  }
+  },
+  "strategies": {
+    "stable": {
+      "label_ko": "안정형",
+      "description": "시끄러울수록 일정한 리듬의 로파이·어쿠스틱·부드러운 재즈로 말소리를 덮음",
+      "noise_rules": {
+        "loud": [
+          "lofi beats",
+          "acoustic guitar",
+          "soft jazz",
+          "steady rhythm",
+          "slow tempo",
+          "calm"
+        ],
+        "normal": [
+          "steady rhythm"
+        ],
+        "quiet": [
+          "medium tempo",
+          "warm"
+        ]
+      },
+      "track_rule": "빠른 계열(upbeat, energetic, fast tempo, rhythmic, bouncy, EDM, heavy bass) 태그가 없는 곡"
+    },
+    "lively": {
+      "label_ko": "활기형",
+      "description": "시끄러울수록 빠르고 경쾌하고 리드미컬하게",
+      "noise_rules": {
+        "loud": [
+          "fast tempo",
+          "energetic",
+          "rhythmic"
+        ],
+        "normal": [],
+        "quiet": [
+          "slow tempo",
+          "calm"
+        ]
+      },
+      "track_rule": "느린 계열(slow tempo, calm, relaxing) 태그가 없는 곡"
+    }
+  },
+  "guest_keywords": [
+    {
+      "ko": "잔잔한",
+      "en": "calm",
+      "kind": "energy"
+    },
+    {
+      "ko": "편안한",
+      "en": "relaxing",
+      "kind": "energy"
+    },
+    {
+      "ko": "신나는",
+      "en": "upbeat",
+      "kind": "energy"
+    },
+    {
+      "ko": "경쾌한",
+      "en": "bouncy",
+      "kind": "energy"
+    },
+    {
+      "ko": "재즈",
+      "en": "jazz",
+      "kind": "genre"
+    },
+    {
+      "ko": "어쿠스틱",
+      "en": "acoustic guitar",
+      "kind": "genre"
+    },
+    {
+      "ko": "피아노",
+      "en": "piano",
+      "kind": "genre"
+    },
+    {
+      "ko": "로파이",
+      "en": "lofi beats",
+      "kind": "genre"
+    },
+    {
+      "ko": "시티팝",
+      "en": "city pop",
+      "kind": "genre"
+    },
+    {
+      "ko": "빈티지",
+      "en": "vintage",
+      "kind": "style"
+    },
+    {
+      "ko": "따뜻한",
+      "en": "warm",
+      "kind": "style"
+    },
+    {
+      "ko": "몽환적인",
+      "en": "dreamy",
+      "kind": "style"
+    },
+    {
+      "ko": "그루브",
+      "en": "groovy",
+      "kind": "style"
+    }
+  ]
 }
