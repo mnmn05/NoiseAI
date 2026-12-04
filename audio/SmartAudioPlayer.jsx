@@ -16,7 +16,13 @@ export default function SmartAudioPlayer() {
     isFallback,
     remaining,
     status,
+    volume,
+    maxVolume,
+    outputVolume,
     addTrack,
+    insertNextTrack,
+    replaceQueueTracks,
+    setVolume,
     play,
     pause,
     skip,
@@ -29,6 +35,21 @@ export default function SmartAudioPlayer() {
     const base = TEST_AI_TRACKS[testIdx.current % TEST_AI_TRACKS.length];
     testIdx.current += 1;
     addTrack({ ...base, id: `${base.id}-${testIdx.current}` });
+  };
+
+  // 테스트용 손님 요청 (실제로는 키오스크 요청으로 생성된 곡을 받으면 호출)
+  const requestOne = () => {
+    const base = TEST_AI_TRACKS[testIdx.current % TEST_AI_TRACKS.length];
+    testIdx.current += 1;
+    insertNextTrack({ ...base, id: `req-${testIdx.current}`, title: `손님 요청곡 ${testIdx.current}` });
+  };
+  const rebuildAll = () => {
+    const batch = [0, 1, 2].map((i) => {
+      const base = TEST_AI_TRACKS[(testIdx.current + i) % TEST_AI_TRACKS.length];
+      return { ...base, id: `rb-${testIdx.current}-${i}`, title: `재구성 곡 ${i + 1}` };
+    });
+    testIdx.current += 3;
+    replaceQueueTracks(batch);
   };
 
   return (
@@ -49,6 +70,20 @@ export default function SmartAudioPlayer() {
           )}
           <button onClick={skip} disabled={status !== 'playing'}>다음 곡</button>
         </div>
+
+        <label className="sap-volume">
+          볼륨 {Math.round(volume * 100)}
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={Math.round(volume * 100)}
+            onChange={(e) => setVolume(Number(e.target.value) / 100)}
+          />
+          <span className="sap-hint">
+            실제 출력 {Math.round(outputVolume * 100)} (상한 {Math.round(maxVolume * 100)})
+          </span>
+        </label>
       </section>
 
       <section>
@@ -62,6 +97,7 @@ export default function SmartAudioPlayer() {
             {playlist.map((t) => (
               <li key={t.id}>
                 {t.title} <span className="sap-mood">{t.mood}</span>
+                {t.requested && <span className="sap-badge">요청</span>}
               </li>
             ))}
           </ol>
@@ -71,6 +107,8 @@ export default function SmartAudioPlayer() {
       <section className="sap-test">
         <h3>테스트</h3>
         <button onClick={addTestTrack}>AI 곡 대기열에 추가</button>
+        <button onClick={requestOne}>손님 요청: 1곡 추가 (다음 순서)</button>
+        <button onClick={rebuildAll}>손님 요청: 전체 재구성</button>
         <button onClick={() => seekToEnd(8)} disabled={status !== 'playing'}>
           현재 곡 끝 8초 전으로 점프
         </button>

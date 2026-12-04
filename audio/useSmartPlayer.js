@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Howl } from 'howler';
+import { Howl, Howler } from 'howler';
+import { capVolume, insertNext, replaceQueue } from './queueRules';
 
 const FADE_MS = 5000; // 크로스페이드 길이 (5초)
 const TRIGGER_SEC = 5; // 곡 종료 몇 초 전에 크로스페이드를 시작할지
 const FIRST_FADE_MS = 1500; // 첫 곡 / 재시작 시 페이드인 길이
 const TICK_MS = 250; // 남은 시간 체크 주기
+const DEFAULT_MAX_VOLUME = 0.7; // 출력 볼륨 상한 (서버 MAX_VOLUME 70 과 같은 값)
 
 /**
  * 스마트 재생 대기열 + 크로스페이드 플레이어
@@ -13,14 +15,21 @@ const TICK_MS = 250; // 남은 시간 체크 주기
  * - 곡 종료 5초 전: 현재 곡 fade(→0), 다음 곡 shift() 후 fade(0→1)
  * - 대기열이 비면: 기본 곡을 fallback 으로 돌려 음악이 끊기지 않게 함
  * - fallback 재생 중 새 곡이 들어오면: 즉시 새 곡으로 크로스페이드
+ * - (신규) 손님 요청곡: insertNext() 로 '현재 곡 다음'에 끼움 / replaceQueue() 로 대기열 통째 교체
+ * - (신규) 출력 볼륨 상한: 마스터 게인(Howler.volume)을 maxVolume 이하로 고정.
+ *   각 곡의 페이드는 0→1 상대값이고 최종 출력 = 곡 볼륨 × 마스터 게인 이므로
+ *   어떤 경우에도 maxVolume 을 넘지 않는다.
  */
-export function useSmartPlayer(defaultTracks) {
+export function useSmartPlayer(defaultTracks, options = {}) {
+  const initialMax = capVolume(options.maxVolume ?? DEFAULT_MAX_VOLUME, 1);
   // ---- UI 용 state ----
   const [playlist, setPlaylist] = useState(defaultTracks);
   const [nowPlaying, setNowPlaying] = useState(null);
   const [isFallback, setIsFallback] = useState(false);
   const [remaining, setRemaining] = useState(null);
   const [status, setStatus] = useState('idle'); // idle | playing | paused
+  const [maxVolume, setMaxVolumeState] = useState(initialMax);
+  const [volume, setVolumeState] = useState(initialMax); // 요청 볼륨 (0~1)
 
   // ---- Howler 콜백/타이머에서 최신값을 읽기 위한 ref ----
   const queueRef = useRef([...defaultTracks]);
@@ -28,6 +37,13 @@ export function useSmartPlayer(defaultTracks) {
   const fallbackIdxRef = useRef(0);
   const statusRef = useRef('idle');
   const errorCountRef = useRef(0);
+  const volumeRef = useRef(initialMax);
+  const maxVolumeRef = useRef(initialMax);
+
+  // 마스터 게인 적용: 요청 볼륨이 얼마든 상한을 넘지 않게
+  const applyGain = () => {
+    Howler.volume(capVolume(volumeRef.current, maxVolumeRef.current));
+  };
 
   const setStatusBoth = (s) => {
     statusRef.current = s;
@@ -135,6 +151,12 @@ export function useSmartPlayer(defaultTracks) {
     return () => clearInterval(timer);
   }, [advance]);
 
+  // 첫 렌더에서 마스터 게인 상한 적용
+  useEffect(() => {
+    applyGain();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // 언마운트 정리
   useEffect(() => {
     return () => {
@@ -157,6 +179,56 @@ export function useSmartPlayer(defaultTracks) {
     },
     [advance]
   );
+
+  // (신규) 손님 요청곡: 현재 곡 다음 순서에 끼우고, 기존 대기열은 뒤로 유지
+  const insertNextTrack = useCallback(
+    (track) => {
+      queueRef.current = insertNext(queueRef.current, track);
+      syncQueue();
+      if (currentRef.current?.fallback && statusRef.current === 'playing') {
+        advance();
+      }
+    },
+    [advance]
+  );
+
+  // (신규) '전체 재구성': 현재 곡은 그대로 두고, 대기열을 새 곡들로 통째 교체
+  const replaceQueueTracks = useCallback(
+    (tracks) => {
+      queueRef.current = replaceQueue(queueRef.current, tracks);
+      syncQueue();
+      if (queueRef.current.length && currentRef.current?.fallback && statusRef.current === 'playing') {
+        advance();
+      }
+    },
+    [advance]
+  );
+
+  // 키오스크 요청 mode 그대로 받는 편의 함수: add_one | rebuild
+  const applyGuestRequest = useCallback(
+    (mode, tracks) => {
+      const list = Array.isArray(tracks) ? tracks : [tracks];
+      if (mode === 'rebuild') replaceQueueTracks(list);
+      else if (list[0]) insertNextTrack(list[0]);
+    },
+    [insertNextTrack, replaceQueueTracks]
+  );
+
+  // (신규) 볼륨: 요청 값이 상한보다 크면 상한으로 잘린다
+  const setVolume = useCallback((v) => {
+    volumeRef.current = capVolume(v, 1);
+    setVolumeState(volumeRef.current);
+    applyGain();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // (신규) 상한 변경 (예: 서버 status.max_volume / 100)
+  const setMaxVolume = useCallback((v) => {
+    maxVolumeRef.current = capVolume(v, 1);
+    setMaxVolumeState(maxVolumeRef.current);
+    applyGain();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // 브라우저 자동재생 정책 때문에 첫 재생은 반드시 사용자 클릭으로 시작해야 함
   const play = useCallback(() => {
@@ -192,7 +264,15 @@ export function useSmartPlayer(defaultTracks) {
     isFallback,
     remaining,
     status,
+    volume,
+    maxVolume,
+    outputVolume: capVolume(volume, maxVolume),
     addTrack,
+    insertNextTrack,
+    replaceQueueTracks,
+    applyGuestRequest,
+    setVolume,
+    setMaxVolume,
     play,
     pause,
     skip,

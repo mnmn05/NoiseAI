@@ -23,3 +23,11 @@
 .sap-queue li { padding: 2px 0; }
 .sap-mood { margin-left: 6px; font-size: 0.8rem; opacity: 0.55; }
 .sap-empty { margin: 0; opacity: 0.7; }
+/* 볼륨 (출력 상한 표시) */
+.sap-volume {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.sap-volume input { flex: 1; }
