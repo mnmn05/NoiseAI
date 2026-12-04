@@ -116,3 +116,65 @@ MusicGen 에는 아래 프롬프트를 **그대로** 넣어 생성합니다. (�
 - 없는 `user_id` 는 404.
 
 프론트 흐름: 앱 시작 -> `/api/bgm/playlist` 로 큐 구성하고 바로 재생 -> `POST /api/tracks/generate` -> `GET /api/tracks/{id}` 3초 폴링 -> `succeeded` 면 현재 곡이 끝난 뒤 `audio_url` 재생 -> `POST /api/tracks/{id}/played`. 생성이 `failed` 거나 대기곡이 없으면(`/api/tracks/next` 404) 기본곡으로 복귀.
+
+## 7. (신규) 안정형/활기형 전략별 곡 태그
+
+곡마다 `strategies` 태그로 어느 전략에 어울리는지 표시합니다. 원본은 `backend/data/bgm_metadata.json` 이고, 규칙은 `bgm_tag_mapping.json` 의 `strategies` 에 있습니다.
+
+| 전략 | 뜻 | 곡 태그 기준 |
+| --- | --- | --- |
+| 안정형 (stable) | 시끄러울수록 일정한 리듬의 로파이·어쿠스틱·부드러운 재즈로 말소리를 덮음 | 빠른 계열(upbeat, energetic, fast tempo, rhythmic, bouncy, EDM, heavy bass) 태그가 없는 곡 |
+| 활기형 (lively) | 시끄러울수록 빠르고 경쾌하고 리드미컬하게 | 느린 계열(slow tempo, calm, relaxing) 태그가 없는 곡 |
+
+| 파일 | 구간 | 전략 태그 |
+| --- | --- | --- |
+| `calm_ambient_01.mp3` | busy | 안정형 |
+| `calm_ambient_02.mp3` | busy | 안정형 |
+| `standard_bgm_01.mp3` | normal | 안정형, 활기형 |
+| `standard_bgm_02.mp3` | normal | 안정형, 활기형 |
+| `lounge_upbeat_01.mp3` | quiet | 활기형 |
+| `lounge_upbeat_02.mp3` | quiet | 활기형 |
+
+전략별 소음 규칙(AI 곡 프롬프트에 붙는 키워드, `prompt_engine.STRATEGY_RULES` 와 같음):
+
+| 전략 | 시끄러울 때 | 보통일 때 | 조용할 때 |
+| --- | --- | --- | --- |
+| 안정형 | lofi beats, acoustic guitar, soft jazz, steady rhythm, slow tempo, calm (업종 장르 대체) | steady rhythm | medium tempo, warm |
+| 활기형 | fast tempo, energetic, rhythmic | (없음) | slow tempo, calm |
+
+## 8. (신규) 손님용 키워드 목록과 곡-키워드 매핑
+
+키오스크 분위기 버튼에 나오는 키워드입니다. 원본은 `prompt_engine.GUEST_KEYWORDS` 이고 `bgm_tag_mapping.json` 의 `guest_keywords` 에 같은 순서로 적혀 있습니다. 손님은 2~5개를 고릅니다.
+
+| 키워드 | 영문 (프롬프트) | 종류 | 해당 기본곡 |
+| --- | --- | --- | --- |
+| 잔잔한 | calm | 에너지 | calm_ambient_01, calm_ambient_02 |
+| 편안한 | relaxing | 에너지 | calm_ambient_01, calm_ambient_02, standard_bgm_01, standard_bgm_02 |
+| 신나는 | upbeat | 에너지 | lounge_upbeat_01, lounge_upbeat_02 |
+| 경쾌한 | bouncy | 에너지 | lounge_upbeat_01, lounge_upbeat_02 |
+| 재즈 | jazz | 장르 | calm_ambient_02, standard_bgm_02 |
+| 어쿠스틱 | acoustic guitar | 장르 | (없음, AI 생성곡으로만) |
+| 피아노 | piano | 장르 | calm_ambient_01, standard_bgm_01, lounge_upbeat_02 |
+| 로파이 | lofi beats | 장르 | calm_ambient_01, standard_bgm_01, lounge_upbeat_02 |
+| 시티팝 | city pop | 장르 | (없음, AI 생성곡으로만) |
+| 빈티지 | vintage | 스타일 | (없음, AI 생성곡으로만) |
+| 따뜻한 | warm | 스타일 | standard_bgm_01 |
+| 몽환적인 | dreamy | 스타일 | (없음, AI 생성곡으로만) |
+| 그루브 | groovy | 스타일 | standard_bgm_02, lounge_upbeat_01 |
+
+곡 기준으로 보면:
+
+| 파일 | 손님 키워드 |
+| --- | --- |
+| `calm_ambient_01.mp3` | 잔잔한, 편안한, 로파이, 피아노 |
+| `calm_ambient_02.mp3` | 잔잔한, 편안한, 재즈 |
+| `standard_bgm_01.mp3` | 편안한, 따뜻한, 로파이, 피아노 |
+| `standard_bgm_02.mp3` | 편안한, 재즈, 그루브 |
+| `lounge_upbeat_01.mp3` | 신나는, 경쾌한, 그루브 |
+| `lounge_upbeat_02.mp3` | 신나는, 경쾌한, 로파이, 피아노 |
+
+## 9. (신규) API 변경
+
+- `GET /api/bgm/playlist?user_id=1` : 응답에 매장 전략(`strategy`)과 곡별 `strategies`, `guest_keywords` 가 추가됩니다. 정렬은 **전략에 맞으면서 지금 구간인 곡 → 전략에 맞는 곡 → 지금 구간 곡 → 매장 키워드 겹침 → 파일 순서**.
+- `GET /api/bgm/playlist?keywords=재즈,잔잔한` : 손님이 고른 키워드(한글 또는 영문)와 많이 겹치는 기본곡이 맨 앞에 옵니다. AI 요청곡이 만들어지는 동안 바로 틀 곡을 고를 때 씁니다.
+- `GET /api/bgm/keywords` : 손님용 키워드 목록(버튼 순서)과 키워드별 해당 기본곡.
